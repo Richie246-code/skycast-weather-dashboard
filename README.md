@@ -1,4 +1,4 @@
- SkyCast — Weather Dashboard
+ SkyCast | Weather Dashboard
 
 A clean, responsive, and accessible weather dashboard built progressively across a four-week SkillMe Full Stack Engineer internship.
 
