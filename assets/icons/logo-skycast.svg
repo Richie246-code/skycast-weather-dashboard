@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+  <rect width="40" height="40" rx="12" fill="url(#skycast-bg)" />
+  <circle cx="24.5" cy="15.5" r="5.5" fill="#FBBF24" />
+  <path d="M13 27.5H27.5C29.9853 27.5 32 25.4853 32 23C32 20.6644 30.2208 18.7443 27.9437 18.5218C27.185 15.6305 24.5535 13.5 21.4286 13.5C17.7176 13.5 14.7089 16.5087 14.7089 20.2197C14.7089 20.3652 14.7135 20.5096 14.7227 20.6528C12.0637 21.1169 10 23.4375 10 26.2292C10 26.931 11.3431 27.5 13 27.5Z" fill="#F8FAFC" />
+  <defs>
+    <linearGradient id="skycast-bg" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0EA5E9" />
+      <stop offset="1" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+</svg>
