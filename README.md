@@ -8,7 +8,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
  Project Overview
 
-SkyCast presents real-time weather conditions and a 7-day outlook at a glance—combining city search, optional browser geolocation, a prominent current-weather card, a Flexbox 7-day forecast strip, and an atmospheric overview. Its modular JavaScript separates API retrieval, data transformation, WMO weather-code mapping, DOM rendering, and loading/error handling while preserving the approved Week 1 & Week 2 UI architecture.
+SkyCast presents real-time weather conditions and a 7-day outlook at a glance-combining city search, optional browser geolocation, a prominent current-weather card, a Flexbox 7-day forecast strip, and an atmospheric overview. Its modular JavaScript separates API retrieval, data transformation, WMO weather-code mapping, DOM rendering, and loading/error handling while preserving the approved Week 1 & Week 2 UI architecture.
 
 ---
 
