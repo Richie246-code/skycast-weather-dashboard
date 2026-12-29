@@ -1,12 +1,12 @@
-# SkyCast — Weather Dashboard
+ SkyCast | Weather Dashboard
 
-A clean, responsive, and accessible weather dashboard built progressively across a four-week **SkillMe Full Stack Engineer** internship.
+A clean, responsive, and accessible weather dashboard built progressively across a four-week SkillMe Full Stack Engineer internship.
 
 > **Week 2 Milestone Notice:** Week 1 (Static HTML5 & CSS3 layout) has been **completed and approved** by SkillMe. In **Week 2**, all current-weather readings and 7-day forecast cards are rendered **dynamically with Vanilla JavaScript** from structured sample data (`sampleWeather`), with a working **°C / °F** toggle and city search validation. Live **Open-Meteo** API integration is scheduled for Week 3.
 
 ---
 
-## Project Overview
+ Project Overview
 
 **SkyCast** presents essential weather conditions at a glance—combining a city search bar, a prominent current-weather card, a 7-day forecast strip, and a compact atmospheric overview. Its modular JavaScript separates sample weather data, unit conversion/formatting helpers, DOM rendering, and event handling so Week 3 live API integration plugs in cleanly without rebuilding the UI.
 
@@ -27,7 +27,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## Technologies Used
+ Technologies Used
 
 - **HTML5** — Semantic landmarks (`header`, `main`, `section`, `article`, `footer`), logical heading hierarchy, and accessible form & live-status attributes (`aria-pressed`, `aria-live="polite"`).
 - **CSS3** — Three-layer CSS custom properties, Flexbox layout, condition-aware ambient themes, custom SVG icons, and responsive media queries (`1024px`, `900px`, `600px`).
@@ -44,7 +44,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## Project Folder Structure
+ Project Folder Structure
 
 ```text
 skycast-weather-dashboard/
@@ -78,17 +78,17 @@ skycast-weather-dashboard/
 
 ---
 
-## Running Locally
+ Running Locally
 
 No build step or package installation is required:
 
-1. **Clone the repository:**
+1. Clone the repository:
    ```bash
    git clone https://github.com/Richie246-code/skycast-weather-dashboard.git
    cd skycast-weather-dashboard
    ```
-2. **Open in your browser:**
-   - Double-click `index.html`, **or**
+2. Open in your browser:
+   - Double-click `index.html`, or
    - Serve the directory with any local static server (for example, VS Code Live Server or `npx serve .`).
 
 ---
@@ -106,7 +106,7 @@ No build step or package installation is required:
 
 ---
 
-## Future Development Roadmap
+ Future Development Roadmap
 
 - **Week 1 (Completed & Approved):** Static weather dashboard layout with semantic HTML5 & CSS3.
 - **Week 2 (Completed):** Dynamic weather data rendering, `°C / °F` conversion toggle, and search form validation with Vanilla JavaScript.
@@ -115,9 +115,9 @@ No build step or package installation is required:
 
 ---
 
-## Developer
+ Developer
 
-**Males Richard**  
+Males Richard  
 Full Stack Engineer Intern — SkillMe  
 Portfolio: [codewithrichie.online](https://www.codewithrichie.online/)  
 Repository: [github.com/Richie246-code/skycast-weather-dashboard](https://github.com/Richie246-code/skycast-weather-dashboard)
