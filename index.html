@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="SkyCast Weather Dashboard — responsive static weather layout built for Week 1 of the SkillMe Full Stack Engineer internship."
+      content="SkyCast Weather Dashboard — dynamic weather rendering with vanilla JavaScript built for Week 2 of the SkillMe Full Stack Engineer internship."
     />
     <title>SkyCast — Weather Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo-skycast.svg" />
@@ -39,9 +39,21 @@
           </div>
 
           <div class="header-meta">
-            <span class="status-badge" title="Static sample weather preview for Week 1">
+            <button
+              type="button"
+              id="unit-toggle"
+              class="unit-toggle"
+              aria-pressed="false"
+              aria-label="Toggle temperature unit between Celsius and Fahrenheit"
+            >
+              <span class="unit-option is-active" data-unit="C">&deg;C</span>
+              <span class="unit-divider" aria-hidden="true">/</span>
+              <span class="unit-option" data-unit="F">&deg;F</span>
+            </button>
+
+            <span class="status-badge" title="Dynamic JavaScript sample weather preview for Week 2">
               <span class="status-dot" aria-hidden="true"></span>
-              Sample Data &middot; Week 1
+              Sample Data &middot; Week 2
             </span>
           </div>
         </div>
@@ -78,10 +90,17 @@
                     placeholder="Search city name..."
                     autocomplete="off"
                     aria-label="Search for a city weather forecast"
+                    aria-describedby="search-feedback"
                   />
                 </div>
                 <button type="submit" class="search-button">Search</button>
               </div>
+              <p
+                class="search-feedback"
+                id="search-feedback"
+                role="status"
+                aria-live="polite"
+              ></p>
             </form>
           </section>
 
@@ -94,28 +113,22 @@
             <div class="current-weather-top">
               <div class="current-location-block">
                 <p class="section-eyebrow">Current Weather &middot; Sample Preview</p>
-                <h2 class="current-city" id="current-city">
-                  Kampala, <span class="current-country">Uganda</span>
-                </h2>
-                <p class="current-date" id="current-date">
-                  Sunday, 27 December &middot; Sample Local Observation
-                </p>
+                <h2 class="current-city" id="current-city">&mdash;</h2>
+                <p class="current-date" id="current-date">&mdash;</p>
               </div>
 
               <div class="current-primary">
                 <img
                   src="assets/icons/partly-cloudy.svg"
-                  alt="Partly cloudy and windy weather icon"
+                  alt="Weather condition icon"
                   class="current-icon"
                   id="current-icon"
                   width="84"
                   height="84"
                 />
                 <div class="current-temp-group">
-                  <p class="current-temp" id="current-temp">30&deg;C</p>
-                  <p class="current-condition" id="current-condition">
-                    Partly Cloudy &amp; Windy
-                  </p>
+                  <p class="current-temp" id="current-temp">&mdash;</p>
+                  <p class="current-condition" id="current-condition">&mdash;</p>
                 </div>
               </div>
             </div>
@@ -133,7 +146,7 @@
                   />
                   <span class="metric-label">Feels Like</span>
                 </div>
-                <p class="metric-value" id="feels-like">33&deg;C</p>
+                <p class="metric-value" id="feels-like">&mdash;</p>
               </div>
 
               <div class="metric-item">
@@ -148,7 +161,7 @@
                   />
                   <span class="metric-label">Wind Speed</span>
                 </div>
-                <p class="metric-value" id="wind-speed">130 km/h</p>
+                <p class="metric-value" id="wind-speed">&mdash;</p>
               </div>
 
               <div class="metric-item">
@@ -163,7 +176,7 @@
                   />
                   <span class="metric-label">Humidity</span>
                 </div>
-                <p class="metric-value" id="humidity">68%</p>
+                <p class="metric-value" id="humidity">&mdash;</p>
               </div>
             </div>
           </section>
@@ -172,129 +185,13 @@
           <section class="forecast-section" aria-labelledby="forecast-heading">
             <div class="section-header">
               <h2 class="section-title" id="forecast-heading">7-Day Forecast</h2>
-              <p class="section-note">Weekly sample outlook (&deg;C)</p>
+              <p class="section-note" id="forecast-unit-note">
+                Weekly sample outlook (&deg;C)
+              </p>
             </div>
 
-            <div class="forecast-row" id="forecast-row" role="list">
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Mon</h3>
-                <img
-                  src="assets/icons/partly-cloudy.svg"
-                  alt="Partly cloudy"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Partly Cloudy</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 30 degrees Celsius">30&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 20 degrees Celsius">20&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Tue</h3>
-                <img
-                  src="assets/icons/sun.svg"
-                  alt="Sunny"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Sunny</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 31 degrees Celsius">31&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 21 degrees Celsius">21&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Wed</h3>
-                <img
-                  src="assets/icons/rain.svg"
-                  alt="Light rain"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Light Rain</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 27 degrees Celsius">27&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 19 degrees Celsius">19&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Thu</h3>
-                <img
-                  src="assets/icons/storm.svg"
-                  alt="Thunderstorms"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Thunderstorm</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 26 degrees Celsius">26&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 18 degrees Celsius">18&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Fri</h3>
-                <img
-                  src="assets/icons/cloud.svg"
-                  alt="Cloudy"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Cloudy</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 28 degrees Celsius">28&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 19 degrees Celsius">19&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Sat</h3>
-                <img
-                  src="assets/icons/partly-cloudy.svg"
-                  alt="Partly cloudy"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Partly Cloudy</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 29 degrees Celsius">29&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 20 degrees Celsius">20&deg;</span>
-                </p>
-              </article>
-
-              <article class="forecast-card" role="listitem">
-                <h3 class="forecast-day">Sun</h3>
-                <img
-                  src="assets/icons/sun.svg"
-                  alt="Clear sky"
-                  class="forecast-icon"
-                  width="44"
-                  height="44"
-                />
-                <p class="forecast-condition">Clear Sky</p>
-                <p class="forecast-temps">
-                  <span class="forecast-temp-max" aria-label="High 31 degrees Celsius">31&deg;</span>
-                  <span class="forecast-temp-sep" aria-hidden="true">/</span>
-                  <span class="forecast-temp-min" aria-label="Low 21 degrees Celsius">21&deg;</span>
-                </p>
-              </article>
-            </div>
+            <!-- Forecast cards are rendered dynamically by js/script.js -->
+            <div class="forecast-row" id="forecast-row" role="list"></div>
           </section>
 
           <!-- Restrained Supporting Atmospheric Summary -->
@@ -307,19 +204,19 @@
             <div class="highlights-row">
               <div class="highlight-card">
                 <span class="highlight-label">UV Index</span>
-                <span class="highlight-value">7 &middot; High</span>
+                <span class="highlight-value" id="uv-index">&mdash;</span>
               </div>
               <div class="highlight-card">
                 <span class="highlight-label">Visibility</span>
-                <span class="highlight-value">10 km</span>
+                <span class="highlight-value" id="visibility">&mdash;</span>
               </div>
               <div class="highlight-card">
                 <span class="highlight-label">Pressure</span>
-                <span class="highlight-value">1012 hPa</span>
+                <span class="highlight-value" id="pressure">&mdash;</span>
               </div>
               <div class="highlight-card">
                 <span class="highlight-label">Daylight</span>
-                <span class="highlight-value">06:48 &ndash; 18:54</span>
+                <span class="highlight-value" id="daylight">&mdash;</span>
               </div>
             </div>
           </section>
@@ -329,7 +226,7 @@
       <footer class="site-footer">
         <div class="container footer-inner">
           <p class="footer-note">
-            SkyCast displays static sample weather data for Week 1 (HTML5 &amp; CSS3).
+            SkyCast renders sample weather data with vanilla JavaScript for Week 2.
             Live Open-Meteo integration is planned for Week 3.
           </p>
           <p class="footer-author">

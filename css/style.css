@@ -18,6 +18,7 @@
   --sky-400: #38bdf8;
   --sky-500: #0ea5e9;
   --amber-400: #fbbf24;
+  --rose-300: #fda4af;
 
   /* Semantic Tokens */
   --color-bg-canvas: var(--navy-950);
@@ -96,6 +97,30 @@ body {
     radial-gradient(circle at 88% 12%, rgba(14, 165, 233, 0.1), transparent 36%),
     linear-gradient(180deg, var(--color-bg-base) 0%, var(--color-bg-canvas) 100%);
   overflow-x: clip;
+  transition: background-color 300ms ease;
+}
+
+/* Week 2 Stretch Goal: Subtle condition-aware atmospheric backgrounds */
+body[data-condition="sunny"] {
+  background-image:
+    radial-gradient(circle at 16% 0%, rgba(251, 191, 36, 0.16), transparent 44%),
+    radial-gradient(circle at 85% 12%, rgba(56, 189, 248, 0.12), transparent 38%),
+    linear-gradient(180deg, #0e1930 0%, var(--color-bg-canvas) 100%);
+}
+
+body[data-condition="cloudy"] {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(148, 163, 184, 0.16), transparent 46%),
+    radial-gradient(circle at 82% 14%, rgba(100, 116, 139, 0.12), transparent 40%),
+    linear-gradient(180deg, #0c1629 0%, var(--color-bg-canvas) 100%);
+}
+
+body[data-condition="rain"],
+body[data-condition="storm"] {
+  background-image:
+    radial-gradient(circle at 16% 0%, rgba(14, 165, 233, 0.2), transparent 44%),
+    radial-gradient(circle at 88% 16%, rgba(30, 58, 138, 0.22), transparent 40%),
+    linear-gradient(180deg, #081224 0%, #040914 100%);
 }
 
 img {
@@ -218,10 +243,57 @@ p {
   text-transform: uppercase;
 }
 
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.unit-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  min-width: 5.25rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.unit-toggle:hover {
+  border-color: var(--color-border-accent);
+  background-color: var(--color-surface-hover);
+}
+
+.unit-option {
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.unit-option.is-active {
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.unit-divider {
+  color: var(--color-text-muted);
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--color-border-accent);
@@ -328,6 +400,25 @@ p {
 
 .search-button:active {
   transform: scale(0.98);
+}
+
+.search-feedback {
+  min-height: 1.25rem;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.search-feedback:empty {
+  display: none;
+}
+
+.search-feedback.is-error {
+  color: var(--rose-300);
+  font-weight: 500;
+}
+
+.search-feedback.is-info {
+  color: var(--sky-300);
 }
 
 /* Current Weather Card */
@@ -545,6 +636,17 @@ p {
 .forecast-temp-min {
   font-weight: 500;
   color: var(--color-text-muted);
+}
+
+.forecast-empty {
+  width: 100%;
+  padding: var(--space-6);
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--color-border-subtle);
+  background-color: var(--color-surface-card);
+  color: var(--color-text-secondary);
+  text-align: center;
+  font-size: var(--text-sm);
 }
 
 /* Supporting Atmospheric Overview */
