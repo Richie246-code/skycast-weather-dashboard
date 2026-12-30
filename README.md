@@ -1,4 +1,4 @@
-# SkyCast | Weather Dashboard
+ SkyCast | Weather Dashboard
 
 A clean, responsive, and accessible weather dashboard built progressively across a four-week **SkillMe Full Stack Engineer** internship.
 
@@ -6,15 +6,15 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## Project Overview
+ Project Overview
 
 **SkyCast** presents real-time weather conditions and a 7-day outlook at a glance—combining city search, optional browser geolocation, a prominent current-weather card, a Flexbox 7-day forecast strip, and an atmospheric overview. Its modular JavaScript separates API retrieval, data transformation, WMO weather-code mapping, DOM rendering, and loading/error handling while preserving the approved Week 1 & Week 2 UI architecture.
 
 ---
 
-## Progress & Objectives
+ Progress & Objectives
 
-### Week 1 — Static Layout (Completed & Approved)
+ Week 1 - Static Layout (Completed & Approved)
 - Built semantic HTML5 landmarks, accessible search controls, current-weather layout, 7-card Flexbox forecast row, three-layer CSS custom properties, and custom SVG iconography.
 
 ### Week 2 — Dynamic Weather Rendering with Vanilla JavaScript (Completed & Approved)
@@ -30,7 +30,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## Technologies Used
+ Technologies Used
 
 - **HTML5** — Semantic landmarks (`header`, `main`, `section`, `article`, `footer`), accessible search controls, and live status regions (`aria-live="polite"`, `aria-pressed`).
 - **CSS3** — Three-layer CSS custom properties, Flexbox layout, condition-aware ambient themes (`sunny`, `partly-cloudy`, `cloudy`, `fog`, `rain`, `snow`, `storm`), custom SVG icons, and responsive breakpoints (`1024px`, `900px`, `600px`).
@@ -39,7 +39,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## JavaScript Architecture (`js/script.js`)
+ JavaScript Architecture (`js/script.js`)
 
 1. **Configuration & WMO Code Map**: `GEOCODING_API_URL`, `FORECAST_API_URL`, `WEATHER_ICON_MAP`, `WMO_WEATHER_CODE_MAP`, and `appState` (`unit`, `isLoading`, `weather`).
 2. **Pure Helpers**: `toFahrenheit`, `convertTemperature`, `formatTemperature`, `formatDayName`, `formatObservationDate`, `formatDaylightWindow`, `formatUvSummary`, `getWeatherCodeInfo`, `getWeatherEmoji`, and `getWeatherIcon`.
@@ -50,7 +50,7 @@ A clean, responsive, and accessible weather dashboard built progressively across
 
 ---
 
-## Project Folder Structure
+ Project Folder Structure
 
 ```text
 skycast-weather-dashboard/
@@ -91,7 +91,7 @@ skycast-weather-dashboard/
 
 ---
 
-## Running Locally
+ Running Locally
 
 No build step, API key, or package installation is required:
 
@@ -123,7 +123,7 @@ No build step, API key, or package installation is required:
 
 ---
 
-## Future Development Roadmap
+ Future Development Roadmap
 
 - **Week 1 (Completed & Approved):** Static weather dashboard layout with semantic HTML5 & CSS3.
 - **Week 2 (Completed & Approved):** Dynamic weather data rendering, `°C / °F` conversion toggle, and search form validation with Vanilla JavaScript.
@@ -132,9 +132,9 @@ No build step, API key, or package installation is required:
 
 ---
 
-## Developer
+ Developer
 
-**Males Richard**  
+Males Richard  
 Full Stack Engineer Intern — SkillMe  
 Portfolio: [codewithrichie.online](https://www.codewithrichie.online/)  
 Repository: [github.com/Richie246-code/skycast-weather-dashboard](https://github.com/Richie246-code/skycast-weather-dashboard)
