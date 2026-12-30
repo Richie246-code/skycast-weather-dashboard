@@ -18,6 +18,7 @@
   --sky-400: #38bdf8;
   --sky-500: #0ea5e9;
   --amber-400: #fbbf24;
+  --emerald-400: #34d399;
   --rose-300: #fda4af;
 
   /* Semantic Tokens */
@@ -121,6 +122,20 @@ body[data-condition="storm"] {
     radial-gradient(circle at 16% 0%, rgba(14, 165, 233, 0.2), transparent 44%),
     radial-gradient(circle at 88% 16%, rgba(30, 58, 138, 0.22), transparent 40%),
     linear-gradient(180deg, #081224 0%, #040914 100%);
+}
+
+body[data-condition="fog"] {
+  background-image:
+    radial-gradient(circle at 20% 0%, rgba(148, 163, 184, 0.14), transparent 46%),
+    radial-gradient(circle at 80% 18%, rgba(203, 213, 225, 0.08), transparent 42%),
+    linear-gradient(180deg, #0c1626 0%, var(--color-bg-canvas) 100%);
+}
+
+body[data-condition="snow"] {
+  background-image:
+    radial-gradient(circle at 18% 0%, rgba(125, 211, 252, 0.18), transparent 44%),
+    radial-gradient(circle at 85% 12%, rgba(226, 232, 240, 0.1), transparent 38%),
+    linear-gradient(180deg, #0b1830 0%, var(--color-bg-canvas) 100%);
 }
 
 img {
@@ -311,6 +326,34 @@ p {
   background-color: var(--amber-400);
 }
 
+.status-badge.is-live .status-dot {
+  background-color: var(--emerald-400);
+}
+
+.status-badge.is-error {
+  border-color: rgba(253, 164, 175, 0.45);
+  background-color: rgba(253, 164, 175, 0.12);
+  color: var(--rose-300);
+}
+
+.status-badge.is-error .status-dot {
+  background-color: var(--rose-300);
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.status-badge.is-loading .status-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
 /* Search Bar */
 .search-section {
   background-color: var(--color-surface-card);
@@ -400,6 +443,52 @@ p {
 
 .search-button:active {
   transform: scale(0.98);
+}
+
+.search-button:disabled,
+.location-button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.location-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target-min);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-accent);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.location-button:hover:not(:disabled) {
+  background-color: var(--color-surface-hover);
+  border-color: var(--color-accent);
+}
+
+.location-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.location-button-icon {
+  flex-shrink: 0;
+}
+
+.current-weather.is-loading,
+.forecast-row.is-loading {
+  opacity: 0.68;
+  transition: opacity var(--transition-fast);
 }
 
 .search-feedback {
@@ -764,7 +853,8 @@ p {
     flex-direction: column;
   }
 
-  .search-button {
+  .search-button,
+  .location-button {
     width: 100%;
   }
 

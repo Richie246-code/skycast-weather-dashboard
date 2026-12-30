@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="SkyCast Weather Dashboard — dynamic weather rendering with vanilla JavaScript built for Week 2 of the SkillMe Full Stack Engineer internship."
+      content="SkyCast Weather Dashboard — live weather and 7-day forecast integration using the Open-Meteo API for Week 3 of the SkillMe Full Stack Engineer internship."
     />
     <title>SkyCast — Weather Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo-skycast.svg" />
@@ -51,9 +51,13 @@
               <span class="unit-option" data-unit="F">&deg;F</span>
             </button>
 
-            <span class="status-badge" title="Dynamic JavaScript sample weather preview for Week 2">
+            <span
+              class="status-badge is-loading"
+              id="status-badge"
+              title="Live Open-Meteo weather connection status"
+            >
               <span class="status-dot" aria-hidden="true"></span>
-              Sample Data &middot; Week 2
+              <span id="status-text">Connecting &middot; Open-Meteo</span>
             </span>
           </div>
         </div>
@@ -93,7 +97,25 @@
                     aria-describedby="search-feedback"
                   />
                 </div>
-                <button type="submit" class="search-button">Search</button>
+                <button type="submit" class="search-button" id="search-button">
+                  Search
+                </button>
+                <button
+                  type="button"
+                  class="location-button"
+                  id="location-button"
+                  aria-label="Use my current location"
+                >
+                  <img
+                    src="assets/icons/location.svg"
+                    alt=""
+                    class="location-button-icon"
+                    width="18"
+                    height="18"
+                    aria-hidden="true"
+                  />
+                  <span>Use my location</span>
+                </button>
               </div>
               <p
                 class="search-feedback"
@@ -112,7 +134,9 @@
           >
             <div class="current-weather-top">
               <div class="current-location-block">
-                <p class="section-eyebrow">Current Weather &middot; Sample Preview</p>
+                <p class="section-eyebrow" id="current-eyebrow">
+                  Current Weather &middot; Live Open-Meteo
+                </p>
                 <h2 class="current-city" id="current-city">&mdash;</h2>
                 <p class="current-date" id="current-date">&mdash;</p>
               </div>
@@ -186,7 +210,7 @@
             <div class="section-header">
               <h2 class="section-title" id="forecast-heading">7-Day Forecast</h2>
               <p class="section-note" id="forecast-unit-note">
-                Weekly sample outlook (&deg;C)
+                7-day live forecast (&deg;C)
               </p>
             </div>
 
@@ -198,7 +222,7 @@
           <section class="highlights-section" aria-labelledby="highlights-heading">
             <div class="section-header">
               <h2 class="section-title" id="highlights-heading">Atmospheric Overview</h2>
-              <p class="section-note">Supporting sample readings</p>
+              <p class="section-note" id="highlights-note">Live station readings</p>
             </div>
 
             <div class="highlights-row">
@@ -207,8 +231,8 @@
                 <span class="highlight-value" id="uv-index">&mdash;</span>
               </div>
               <div class="highlight-card">
-                <span class="highlight-label">Visibility</span>
-                <span class="highlight-value" id="visibility">&mdash;</span>
+                <span class="highlight-label">Elevation</span>
+                <span class="highlight-value" id="elevation">&mdash;</span>
               </div>
               <div class="highlight-card">
                 <span class="highlight-label">Pressure</span>
@@ -226,8 +250,13 @@
       <footer class="site-footer">
         <div class="container footer-inner">
           <p class="footer-note">
-            SkyCast renders sample weather data with vanilla JavaScript for Week 2.
-            Live Open-Meteo integration is planned for Week 3.
+            SkyCast displays live weather and 7-day forecasts powered by the
+            <a
+              href="https://open-meteo.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="footer-link"
+            >Open-Meteo API</a>. Saved cities are planned for Week 4.
           </p>
           <p class="footer-author">
             Built by <strong>Males Richard</strong> &middot;
