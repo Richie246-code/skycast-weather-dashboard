@@ -118,10 +118,9 @@ No build step, API key, or package installation is required:
 
 ## Deployment
 
-SkyCast is structured as a zero-build static site (`index.html` at the repository root with relative `css/`, `js/`, and `assets/` paths) ready for **GitHub Pages** or **Vercel**:
+SkyCast is deployed as a zero-build static site on **GitHub Pages** directly from `main` (`/ (root)`):
 
-- **GitHub Pages**: Push `main`, open repository **Settings → Pages**, select **Deploy from a branch** → `main` / `/ (root)`, and save.
-  - Expected GitHub Pages URL: `https://richie246-code.github.io/skycast-weather-dashboard/` *(pending final GitHub Pages activation/verification)*.
+- **Live URL**: [https://richie246-code.github.io/skycast-weather-dashboard/](https://richie246-code.github.io/skycast-weather-dashboard/)
 
 ---
 
@@ -146,4 +145,4 @@ SkyCast is structured as a zero-build static site (`index.html` at the repositor
 - **Developer**: **Males Richard** — Full Stack Engineer Intern (SkillMe)
 - **Portfolio**: [codewithrichie.online](https://www.codewithrichie.online/)
 - **GitHub Repository**: [github.com/Richie246-code/skycast-weather-dashboard](https://github.com/Richie246-code/skycast-weather-dashboard)
-- **Live Application URL**: Pending deployment confirmation (see **Deployment** above)
+- **Live Application URL**: [richie246-code.github.io/skycast-weather-dashboard](https://richie246-code.github.io/skycast-weather-dashboard/)
