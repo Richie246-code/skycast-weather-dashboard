@@ -437,11 +437,11 @@ p {
   transition: background-color var(--transition-fast), transform var(--transition-fast);
 }
 
-.search-button:hover {
+.search-button:hover:not(:disabled) {
   background-color: var(--color-accent-hover);
 }
 
-.search-button:active {
+.search-button:active:not(:disabled) {
   transform: scale(0.98);
 }
 
@@ -486,9 +486,118 @@ p {
 }
 
 .current-weather.is-loading,
-.forecast-row.is-loading {
+.forecast-row.is-loading,
+.hourly-chart.is-loading {
   opacity: 0.68;
   transition: opacity var(--transition-fast);
+}
+
+/* Saved Cities Bar */
+.saved-cities-section {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.saved-cities-header {
+  margin-bottom: var(--space-3);
+}
+
+.saved-cities-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.saved-cities-empty {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.saved-city-chip {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-elevated);
+  overflow: hidden;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.saved-city-chip:hover {
+  border-color: var(--color-border-accent);
+}
+
+.saved-city-chip.is-active {
+  border-color: var(--color-accent);
+  background-color: rgba(56, 189, 248, 0.16);
+}
+
+.saved-city-load {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.saved-city-load:hover:not(:disabled) {
+  color: var(--sky-300);
+}
+
+.saved-city-load:disabled,
+.saved-city-remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.saved-city-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-city-country {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.saved-city-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-2);
+  border: none;
+  border-left: 1px solid var(--color-border-subtle);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.saved-city-remove:hover:not(:disabled) {
+  background-color: rgba(253, 164, 175, 0.16);
+  color: var(--rose-300);
 }
 
 .search-feedback {
@@ -536,6 +645,56 @@ p {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.current-city-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.save-city-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border-accent);
+  background-color: rgba(56, 189, 248, 0.12);
+  color: var(--color-text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.save-city-button:hover:not(:disabled) {
+  background-color: rgba(56, 189, 248, 0.22);
+  border-color: var(--color-accent);
+}
+
+.save-city-button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.save-city-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.save-city-button.is-saved {
+  border-color: var(--emerald-400);
+  background-color: rgba(52, 211, 153, 0.14);
+  color: var(--slate-100);
+}
+
+.save-city-icon {
+  flex-shrink: 0;
 }
 
 .section-eyebrow {
@@ -738,6 +897,81 @@ p {
   font-size: var(--text-sm);
 }
 
+/* Today's Hourly Temperature CSS Bar Chart */
+.hourly-chart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-card);
+  box-shadow: var(--shadow-card);
+}
+
+.hourly-bar-item {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.hourly-bar-temp {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.hourly-bar-track {
+  width: 100%;
+  height: 7.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: var(--space-1);
+}
+
+.hourly-bar-fill {
+  width: 100%;
+  max-width: 2.25rem;
+  height: var(--bar-height, 45%);
+  min-height: 1.25rem;
+  border-radius: var(--radius-sm) var(--radius-sm) 0.25rem 0.25rem;
+  background: linear-gradient(
+    180deg,
+    var(--sky-400) 0%,
+    rgba(14, 165, 233, 0.35) 100%
+  );
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  transition: height 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hourly-bar-item.is-current-hour .hourly-bar-fill {
+  background: linear-gradient(
+    180deg,
+    var(--amber-400) 0%,
+    rgba(56, 189, 248, 0.7) 100%
+  );
+  border-color: rgba(251, 191, 36, 0.65);
+}
+
+.hourly-bar-time {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.hourly-bar-item.is-current-hour .hourly-bar-time {
+  color: var(--amber-400);
+  font-weight: 700;
+}
+
 /* Supporting Atmospheric Overview */
 .highlights-row {
   display: flex;
@@ -896,6 +1130,23 @@ p {
     flex: 0 0 8.5rem;
     scroll-snap-align: start;
     padding: var(--space-4) var(--space-3);
+  }
+
+  .saved-cities-section {
+    padding: var(--space-4);
+  }
+
+  .hourly-chart {
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: var(--space-4);
+    gap: var(--space-3);
+    scrollbar-color: var(--navy-700) transparent;
+    scrollbar-width: thin;
+  }
+
+  .hourly-bar-item {
+    flex: 0 0 2.85rem;
   }
 
   .highlight-card {

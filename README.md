@@ -1,56 +1,59 @@
- SkyCast | Weather Dashboard
+# SkyCast | Weather Dashboard
 
-A clean, responsive, and accessible weather dashboard built progressively across a four-week SkillMe Full Stack Engineer internship.
+A clean, responsive, accessible, and live weather dashboard built progressively across the four-week **SkillMe Full Stack Engineer** internship.
 
-> Week 3 Milestone: Weeks 1 and 2 have been completed and approved by SkillMe. In Week 3, SkyCast connects directly to the free Open-Meteo Geocoding and Forecast APIs (no API key required) using `fetch` and `async`/`await` to display live current weather and 7-day forecasts for any city worldwide, complete with loading, city-not-found, and network error handling.
-
----
-
- Project Overview
-
-SkyCast presents real-time weather conditions and a 7-day outlook at a glance-combining city search, optional browser geolocation, a prominent current-weather card, a Flexbox 7-day forecast strip, and an atmospheric overview. Its modular JavaScript separates API retrieval, data transformation, WMO weather-code mapping, DOM rendering, and loading/error handling while preserving the approved Week 1 & Week 2 UI architecture.
+> **Final Milestone (Week 4):** **Weeks 1, 2, and 3 have been completed and approved** by SkillMe. In **Week 4**, SkyCast adds persistent **Saved Cities** (`localStorage`), duplicate-safe city management, automatic restoration of the user's last searched city and preferred temperature unit (`°C` / `°F`), an optional **Today's Hourly Temperature** CSS bar chart (`hourly=temperature_2m`), responsive polish (`1440px` down to `320px`), keyboard accessibility, and static deployment readiness.
 
 ---
 
- Progress & Objectives
+## Project Overview
 
- Week 1 — Static Layout (Completed & Approved)
+**SkyCast** delivers real-time weather and 7-day forecasts for any city worldwide via the free **Open-Meteo APIs**—combining city search, optional browser geolocation, one-click favourite city switching backed by `localStorage`, a Flexbox 7-day forecast strip, a 3-hour daily temperature bar chart, and an atmospheric overview.
+
+---
+
+## Four-Week Progression & Objectives
+
+### Week 1 — Static Layout (Completed & Approved)
 - Built semantic HTML5 landmarks, accessible search controls, current-weather layout, 7-card Flexbox forecast row, three-layer CSS custom properties, and custom SVG iconography.
 
- Week 2 — Dynamic Weather Rendering with Vanilla JavaScript (Completed & Approved)
+### Week 2 — Dynamic Weather Rendering with Vanilla JavaScript (Completed & Approved)
 - Separated weather data from UI rendering (`renderCurrent`, `renderForecast`), added a `°C / °F` temperature conversion toggle (`toFahrenheit`) with Celsius as the single source of truth, and implemented accessible search validation and condition-aware ambient themes.
 
- Week 3 — Live Weather Integration via Open-Meteo API (Current)
-- City Geocoding (`getCoordinates(city)`): Queries Open-Meteo's Geocoding API with `URLSearchParams`, checks `response.ok`, and handles missing or empty `results` gracefully as `"City not found"`.
-- Live Weather Forecast (`getWeather(lat, lon)`): Fetches current (`temperature_2m`, `apparent_temperature`, `relative_humidity_2m`, `weather_code`, `wind_speed_10m`, `surface_pressure`) and 7-day daily (`weather_code`, `temperature_2m_max`, `temperature_2m_min`, `sunrise`, `sunset`, `uv_index_max`) forecasts with `timezone=auto`.
-- Data Transformation Layer (`transformOpenMeteoWeather`): Maps live Open-Meteo JSON payloads into the exact Week 2 `{ current, daily }` shape so `renderCurrent`, `renderForecast`, and `°C / °F` conversion work seamlessly with live Celsius values.
-- WMO Weather-Code Mapping: Centralizes numeric Open-Meteo `weather_code` mapping (`0`–`99`) in `WMO_WEATHER_CODE_MAP` with `getWeatherCodeInfo`, `getWeatherIcon` (including `fog.svg` and `snow.svg`), and `getWeatherEmoji`.
-- Loading & Error Handling: Disables search/location buttons while requests run (`try / catch / finally`), prevents duplicate concurrent requests, clears stale city data on `"City not found"` or network failures (`renderUnavailableState`), and shows user-friendly messages without raw technical errors.
-- Optional Geolocation (`Use my location`): Requests `navigator.geolocation` only on button click, skips geocoding, and fetches live weather directly from user coordinates.
+### Week 3 — Live Weather Integration via Open-Meteo API (Completed & Approved)
+- Integrated Open-Meteo **Geocoding** (`getCoordinates(city)`) and **Forecast** (`getWeather(lat, lon)`) endpoints with `fetch` and `async`/`await`, numeric WMO `weather_code` mapping (`0`–`99`), loading indicators, city-not-found clearing, offline error handling, and optional click-only geolocation (`Use my location`).
+
+### Week 4 — Saved Cities, Responsive Polish, Accessibility & Deployment (Current)
+- **Save City & Duplicate Prevention**: Added a **Save city** toggle button (`#save-city-button`) next to the active city heading storing `{ name, country, latitude, longitude }` from Open-Meteo coordinates, preventing duplicates via trimmed, case-insensitive `(name, country)` matching.
+- **`localStorage` Persistence (`skycast_saved_cities`)**: Implemented safe storage helpers (`saveCitiesToStorage`, `loadCitiesFromStorage`) with `try`/`catch` JSON parsing and schema validation so malformed or unavailable storage never crashes the app.
+- **Clickable Saved Cities**: Rendered accessible saved-city chips with separate load and remove `<button>` controls. Selecting a saved city calls `getWeather(latitude, longitude)` directly—**skipping geocoding**—and reuses `transformOpenMeteoWeather`, `renderCurrent`, and `renderForecast`.
+- **Last City & Unit Restoration (`skycast_last_city`, `skycast_unit`)**: Persists the last successfully loaded city and active `°C` / `°F` preference, automatically restoring live weather and unit formatting on page reload or browser restart.
+- **Optional Stretch Goal — Hourly Temperature Chart**: Fetches `hourly=temperature_2m` on the existing Open-Meteo request and renders an accessible 8-interval (`00:00`–`21:00`) CSS Flexbox bar chart for today's temperatures in the active unit.
+- **Responsive & Accessibility Polish**: Verified zero horizontal page overflow across `1440px`, `1024px`, `768px`, `430px`, `390px`, `375px`, and `320px`; `44px+` touch targets; logical keyboard `Tab` order; clear `:focus-visible` outlines; and descriptive `aria-label` / `aria-pressed` attributes.
 
 ---
 
- Technologies Used
+## Technology Stack
 
-- HTML5 — Semantic landmarks (`header`, `main`, `section`, `article`, `footer`), accessible search controls, and live status regions (`aria-live="polite"`, `aria-pressed`).
-- CSS3 — Three-layer CSS custom properties, Flexbox layout, condition-aware ambient themes (`sunny`, `partly-cloudy`, `cloudy`, `fog`, `rain`, `snow`, `storm`), custom SVG icons, and responsive breakpoints (`1024px`, `900px`, `600px`).
-- Vanilla JavaScript (ES6+)** — `fetch` with `AbortController` timeouts, `async`/`await`, `URLSearchParams`, WMO code mapping, XSS-safe DOM updates (`createElement` / `textContent`), and `navigator.geolocation`.
-- Open-Meteo APIs - Free public [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and [Weather Forecast API](https://open-meteo.com/en/docs) (no API key required).
-
----
-
- JavaScript Architecture (`js/script.js`)
-
-1. Configuration & WMO Code Map: `GEOCODING_API_URL`, `FORECAST_API_URL`, `WEATHER_ICON_MAP`, `WMO_WEATHER_CODE_MAP`, and `appState` (`unit`, `isLoading`, `weather`).
-2. Pure Helpers: `toFahrenheit`, `convertTemperature`, `formatTemperature`, `formatDayName`, `formatObservationDate`, `formatDaylightWindow`, `formatUvSummary`, `getWeatherCodeInfo`, `getWeatherEmoji`, and `getWeatherIcon`.
-3. API Retrieval Layer: `fetchJsonWithTimeout`, `getCoordinates(city)`, and `getWeather(lat, lon)`.
-4. Data Transformation Layer: `transformOpenMeteoWeather(location, apiData)`.
-5. DOM Rendering & State Management: `setStatusBadge`, `setSearchFeedback`, `setLoadingState`, `renderCurrent`, `renderForecast`, `renderUnavailableState`, `renderUnitToggle`, and `renderDashboard`.
-6. Workflows & Event Handlers: `loadWeatherByCity`, `loadWeatherByCoordinates`, `handleUnitToggle`, `handleSearchSubmit`, `handleLocationClick`, and `initDashboard`.
+- **HTML5** — Semantic landmarks (`header`, `main`, `section`, `article`, `footer`), logical heading hierarchy (`h1` → `h2` → `h3`), accessible `<button>` controls, and `aria-live="polite"` status feedback.
+- **CSS3** — Three-layer CSS custom properties, Flexbox layouts, CSS-driven hourly temperature bar chart, condition-aware ambient themes, custom SVG icons, and responsive media queries (`1024px`, `900px`, `600px`).
+- **Vanilla JavaScript (ES6+)** — `fetch` with `AbortController` timeouts, `async`/`await`, `URLSearchParams`, `localStorage` persistence with safe fallbacks, XSS-safe DOM rendering (`createElement` / `textContent`), and `navigator.geolocation`.
+- **Open-Meteo APIs** — Free public [Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and [Weather Forecast API](https://open-meteo.com/en/docs) (no API key required).
 
 ---
 
- Project Folder Structure
+## JavaScript Architecture (`js/script.js`)
+
+1. **Configuration & WMO Mapping**: `STORAGE_KEYS` (`skycast_saved_cities`, `skycast_last_city`, `skycast_unit`), `WMO_WEATHER_CODE_MAP`, `WEATHER_ICON_MAP`, and `appState`.
+2. **`localStorage` Persistence Layer**: `safeGetStorageItem`, `safeSetStorageItem`, `normalizeCityKey`, `isValidCityRecord`, `saveCitiesToStorage`, `loadCitiesFromStorage`, `saveLastCityToStorage`, `loadLastCityFromStorage`, `saveUnitPreference`, `loadUnitPreference`.
+3. **Pure Helpers**: `toFahrenheit`, `convertTemperature`, `formatTemperature`, `formatDayName`, `formatObservationDate`, `formatDaylightWindow`, `formatUvSummary`, `getWeatherCodeInfo`, `getWeatherEmoji`, `getWeatherIcon`.
+4. **Open-Meteo API & Transformation**: `fetchJsonWithTimeout`, `getCoordinates(city)`, `getWeather(lat, lon)`, `extractTodayHourlyPoints`, `transformOpenMeteoWeather(location, apiData)`.
+5. **DOM Rendering**: `renderCurrent`, `renderSaveButton`, `renderSavedCities`, `renderForecast`, `renderHourlyChart`, `renderUnavailableState`, `renderUnitToggle`, `renderDashboard`.
+6. **Event Handlers & Initialization**: `loadWeatherForLocation`, `loadWeatherByCity`, `handleSaveCurrentCity`, `handleSavedCitiesClick`, `handleUnitToggle`, `handleSearchSubmit`, `handleLocationClick`, `initDashboard`.
+
+---
+
+## Project Folder Structure
 
 ```text
 skycast-weather-dashboard/
@@ -61,6 +64,7 @@ skycast-weather-dashboard/
 │   └── script.js
 ├── assets/
 │   ├── icons/
+│   │   ├── bookmark.svg
 │   │   ├── cloud.svg
 │   │   ├── droplet.svg
 │   │   ├── fog.svg
@@ -84,14 +88,18 @@ skycast-weather-dashboard/
 │       ├── week3-kampala-live.png
 │       ├── week3-nairobi-fahrenheit.png
 │       ├── week3-city-not-found.png
-│       └── week3-mobile-390.png
+│       ├── week3-mobile-390.png
+│       ├── week4-desktop-1440.png
+│       ├── week4-saved-fahrenheit-1440.png
+│       ├── week4-tablet-768.png
+│       └── week4-mobile-390.png
 ├── .gitignore
 └── README.md
 ```
 
 ---
 
- Running Locally
+## Running Locally
 
 No build step, API key, or package installation is required:
 
@@ -100,41 +108,42 @@ No build step, API key, or package installation is required:
    git clone https://github.com/Richie246-code/skycast-weather-dashboard.git
    cd skycast-weather-dashboard
    ```
-2. Open in your browser:
-   - Double-click `index.html`, or
-   - Serve the directory locally (for example, VS Code Live Server or `npx serve .`).
-   - *(Note: Browser geolocation for Use my location requires `localhost` or HTTPS.)*
+2. Serve locally (recommended so `localStorage` and browser geolocation work consistently):
+   ```bash
+   npx serve .
+   ```
+   Or open `index.html` with VS Code Live Server.
 
 ---
 
- Screenshots (Week 3 — Live Open-Meteo Integration)
+## Deployment
 
- Live Weather — Kampala, Uganda (`1440px`, °C)
-![SkyCast Week 3 Live Kampala](assets/images/week3-kampala-live.png)
+SkyCast is structured as a zero-build static site (`index.html` at the repository root with relative `css/`, `js/`, and `assets/` paths) ready for **GitHub Pages** or **Vercel**:
 
- Live Search & °F Conversion — Nairobi, Kenya (`1440px`)
-![SkyCast Week 3 Live Nairobi Fahrenheit](assets/images/week3-nairobi-fahrenheit.png)
-
- Error Handling — Fictional City Not Found (`1440px`)
-![SkyCast Week 3 City Not Found](assets/images/week3-city-not-found.png)
-
- Mobile Responsive Layout (`390px`)
-![SkyCast Week 3 Mobile 390px](assets/images/week3-mobile-390.png)
+- **GitHub Pages**: Push `main`, open repository **Settings → Pages**, select **Deploy from a branch** → `main` / `/ (root)`, and save.
+  - Expected GitHub Pages URL: `https://richie246-code.github.io/skycast-weather-dashboard/` *(pending final GitHub Pages activation/verification)*.
 
 ---
 
- Future Development Roadmap
+## Project Demonstration & Screenshots (Week 4)
 
-- Week 1 (Completed & Approved): Static weather dashboard layout with semantic HTML5 & CSS3.
-- Week 2 (Completed & Approved): Dynamic weather data rendering, `°C / °F` conversion toggle, and search form validation with Vanilla JavaScript.
-- Week 3 (Completed): Live weather & geocoding integration via the Open-Meteo API with WMO weather-code mapping, loading/error states, and optional geolocation.
-- Week 4: Saved cities persistence (`localStorage`), responsive polish, and deployment.
+### Desktop — Saved Cities, Live Forecast & Hourly Temperature Chart (`1440px`, °C)
+![SkyCast Week 4 Desktop](assets/images/week4-desktop-1440.png)
+
+### Interactive State — City Search, Saved Chips & °F Conversion (`1440px`)
+![SkyCast Week 4 Saved Cities Fahrenheit](assets/images/week4-saved-fahrenheit-1440.png)
+
+### Tablet Responsive Layout (`768px`)
+![SkyCast Week 4 Tablet](assets/images/week4-tablet-768.png)
+
+### Mobile Responsive Layout (`390px`)
+![SkyCast Week 4 Mobile](assets/images/week4-mobile-390.png)
 
 ---
 
- Developer
+## Links & Developer Attribution
 
-Males Richard  
-Full Stack Engineer Intern - SkillMe  
-Portfolio: [codewithrichie.online](https://www.codewithrichie.online/)  
-Repository: [github.com/Richie246-code/skycast-weather-dashboard](https://github.com/Richie246-code/skycast-weather-dashboard)
+- **Developer**: **Males Richard** — Full Stack Engineer Intern (SkillMe)
+- **Portfolio**: [codewithrichie.online](https://www.codewithrichie.online/)
+- **GitHub Repository**: [github.com/Richie246-code/skycast-weather-dashboard](https://github.com/Richie246-code/skycast-weather-dashboard)
+- **Live Application URL**: Pending deployment confirmation (see **Deployment** above)

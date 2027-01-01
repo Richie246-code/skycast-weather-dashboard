@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="SkyCast Weather Dashboard — live weather and 7-day forecast integration using the Open-Meteo API for Week 3 of the SkillMe Full Stack Engineer internship."
+      content="SkyCast Weather Dashboard — live weather via the Open-Meteo API, persistent saved cities, hourly outlook, and responsive accessibility."
     />
     <title>SkyCast — Weather Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="assets/icons/logo-skycast.svg" />
@@ -126,6 +126,19 @@
             </form>
           </section>
 
+          <!-- Saved Cities Section -->
+          <section
+            class="saved-cities-section"
+            id="saved-cities-section"
+            aria-labelledby="saved-cities-heading"
+          >
+            <div class="section-header saved-cities-header">
+              <h2 class="section-title" id="saved-cities-heading">Saved Cities</h2>
+              <p class="section-note" id="saved-cities-count">0 saved</p>
+            </div>
+            <div class="saved-cities-list" id="saved-cities-list" role="list"></div>
+          </section>
+
           <!-- Current Weather Card -->
           <section
             class="current-weather"
@@ -137,7 +150,27 @@
                 <p class="section-eyebrow" id="current-eyebrow">
                   Current Weather &middot; Live Open-Meteo
                 </p>
-                <h2 class="current-city" id="current-city">&mdash;</h2>
+                <div class="current-city-row">
+                  <h2 class="current-city" id="current-city">&mdash;</h2>
+                  <button
+                    type="button"
+                    class="save-city-button"
+                    id="save-city-button"
+                    aria-pressed="false"
+                    aria-label="Save current city to favourites"
+                    disabled
+                  >
+                    <img
+                      src="assets/icons/bookmark.svg"
+                      alt=""
+                      class="save-city-icon"
+                      width="16"
+                      height="16"
+                      aria-hidden="true"
+                    />
+                    <span id="save-city-label">Save city</span>
+                  </button>
+                </div>
                 <p class="current-date" id="current-date">&mdash;</p>
               </div>
 
@@ -218,6 +251,28 @@
             <div class="forecast-row" id="forecast-row" role="list"></div>
           </section>
 
+          <!-- Today's Hourly Temperature Bar Chart (Week 4 Stretch Goal) -->
+          <section
+            class="hourly-section"
+            id="hourly-section"
+            aria-labelledby="hourly-heading"
+          >
+            <div class="section-header">
+              <h2 class="section-title" id="hourly-heading">
+                Today&rsquo;s Hourly Temperature
+              </h2>
+              <p class="section-note" id="hourly-summary">
+                3-hour intervals (&deg;C)
+              </p>
+            </div>
+            <div
+              class="hourly-chart"
+              id="hourly-chart"
+              role="list"
+              aria-label="Today's hourly temperature readings"
+            ></div>
+          </section>
+
           <!-- Restrained Supporting Atmospheric Summary -->
           <section class="highlights-section" aria-labelledby="highlights-heading">
             <div class="section-header">
@@ -256,7 +311,7 @@
               target="_blank"
               rel="noopener noreferrer"
               class="footer-link"
-            >Open-Meteo API</a>. Saved cities are planned for Week 4.
+            >Open-Meteo API</a>, with saved cities remembered in your browser.
           </p>
           <p class="footer-author">
             Built by <strong>Males Richard</strong> &middot;

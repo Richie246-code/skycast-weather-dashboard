@@ -1,26 +1,34 @@
 /**
  * SkyCast — Weather Dashboard
- * Week 3: Live Weather Integration using the Open-Meteo API.
+ * Week 4: Saved Cities, localStorage Persistence, Responsive Polish,
+ * Accessibility, Hourly Temperature Chart & Open-Meteo Live Weather.
  *
  * Architecture:
- * 1. Configuration, WMO Weather Code Mapping & State
- * 2. Pure Conversion & Formatting Helpers (preserving Week 2 unit logic)
- * 3. Open-Meteo API Layer (getCoordinates, getWeather)
- * 4. Data Transformation Layer (transformOpenMeteoWeather -> Week 2 shape)
- * 5. DOM Rendering & Loading/Error State Management
- * 6. Event Handlers (Search, Unit Toggle, Geolocation) & Initialization
+ * 1. Configuration, Storage Keys, WMO Weather Code Mapping & State
+ * 2. localStorage Persistence & Validation Helpers
+ * 3. Pure Conversion & Formatting Helpers
+ * 4. Open-Meteo API Layer (getCoordinates, getWeather)
+ * 5. Data Transformation Layer (transformOpenMeteoWeather)
+ * 6. DOM Rendering (Current, Saved Cities, Forecast, Hourly Chart, States)
+ * 7. Workflows, Event Handlers & Initialization
  */
 
 'use strict';
 
 /* ==========================================================================
-   1. Configuration, WMO Weather Code Mapping & State
+   1. Configuration, Storage Keys & State
    ========================================================================== */
 
 const DEFAULT_CITY = 'Kampala';
 const GEOCODING_API_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_API_URL = 'https://api.open-meteo.com/v1/forecast';
 const REQUEST_TIMEOUT_MS = 12000;
+
+const STORAGE_KEYS = {
+  SAVED_CITIES: 'skycast_saved_cities',
+  LAST_CITY: 'skycast_last_city',
+  UNIT: 'skycast_unit',
+};
 
 const WEATHER_ICON_MAP = {
   sunny: {
@@ -102,10 +110,149 @@ const appState = {
   unit: 'C',
   isLoading: false,
   weather: null,
+  activeLocation: null,
+  savedCities: [],
 };
 
 /* ==========================================================================
-   2. Pure Helpers (Unit Conversion, Date Formatting, Weather Codes)
+   2. localStorage Persistence & Validation Helpers
+   ========================================================================== */
+
+function safeGetStorageItem(key) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return null;
+    }
+    return window.localStorage.getItem(key);
+  } catch (error) {
+    console.error(`[SkyCast] Failed reading storage key "${key}":`, error);
+    return null;
+  }
+}
+
+function safeSetStorageItem(key, value) {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return false;
+    }
+    window.localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.error(`[SkyCast] Failed writing storage key "${key}":`, error);
+    return false;
+  }
+}
+
+function normalizeCityKey(name, country = '') {
+  const safeName = typeof name === 'string' ? name.trim().toLowerCase() : '';
+  const safeCountry = typeof country === 'string' ? country.trim().toLowerCase() : '';
+  return `${safeName}|${safeCountry}`;
+}
+
+function isValidCityRecord(city) {
+  if (!city || typeof city !== 'object') return false;
+  if (typeof city.name !== 'string' || !city.name.trim()) return false;
+  if (city.country !== undefined && typeof city.country !== 'string') return false;
+  if (
+    typeof city.latitude !== 'number' ||
+    !Number.isFinite(city.latitude) ||
+    city.latitude < -90 ||
+    city.latitude > 90
+  ) {
+    return false;
+  }
+  if (
+    typeof city.longitude !== 'number' ||
+    !Number.isFinite(city.longitude) ||
+    city.longitude < -180 ||
+    city.longitude > 180
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function sanitizeCityRecord(city) {
+  return {
+    name: city.name.trim(),
+    country: typeof city.country === 'string' ? city.country.trim() : '',
+    latitude: city.latitude,
+    longitude: city.longitude,
+  };
+}
+
+function saveCitiesToStorage(cities = appState.savedCities) {
+  const validCities = Array.isArray(cities)
+    ? cities.filter(isValidCityRecord).map(sanitizeCityRecord)
+    : [];
+  return safeSetStorageItem(
+    STORAGE_KEYS.SAVED_CITIES,
+    JSON.stringify(validCities)
+  );
+}
+
+function loadCitiesFromStorage() {
+  const raw = safeGetStorageItem(STORAGE_KEYS.SAVED_CITIES);
+  if (!raw) return [];
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    const seenKeys = new Set();
+    const valid = [];
+
+    parsed.forEach((entry) => {
+      if (!isValidCityRecord(entry)) return;
+      const sanitized = sanitizeCityRecord(entry);
+      const key = normalizeCityKey(sanitized.name, sanitized.country);
+      if (!seenKeys.has(key)) {
+        seenKeys.add(key);
+        valid.push(sanitized);
+      }
+    });
+
+    return valid;
+  } catch (error) {
+    console.error('[SkyCast] Corrupted saved cities in localStorage; resetting fallback.', error);
+    return [];
+  }
+}
+
+function saveLastCityToStorage(city) {
+  if (!isValidCityRecord(city)) return false;
+  return safeSetStorageItem(
+    STORAGE_KEYS.LAST_CITY,
+    JSON.stringify(sanitizeCityRecord(city))
+  );
+}
+
+function loadLastCityFromStorage() {
+  const raw = safeGetStorageItem(STORAGE_KEYS.LAST_CITY);
+  if (!raw) return null;
+
+  try {
+    const parsed = JSON.parse(raw);
+    if (!isValidCityRecord(parsed)) return null;
+    return sanitizeCityRecord(parsed);
+  } catch (error) {
+    console.error('[SkyCast] Corrupted last city in localStorage; using default.', error);
+    return null;
+  }
+}
+
+function saveUnitPreference(unit) {
+  const safeUnit = unit === 'F' ? 'F' : 'C';
+  return safeSetStorageItem(STORAGE_KEYS.UNIT, safeUnit);
+}
+
+function loadUnitPreference() {
+  const raw = safeGetStorageItem(STORAGE_KEYS.UNIT);
+  return raw === 'F' ? 'F' : 'C';
+}
+
+/* ==========================================================================
+   3. Pure Helpers (Unit Conversion, Date Formatting, Weather Codes)
    ========================================================================== */
 
 function toFahrenheit(celsius) {
@@ -213,7 +360,7 @@ function getWeatherIcon(conditionOrCode) {
 }
 
 /* ==========================================================================
-   3. Open-Meteo API Retrieval Layer
+   4. Open-Meteo API Retrieval Layer
    ========================================================================== */
 
 async function fetchJsonWithTimeout(url, label) {
@@ -249,9 +396,6 @@ async function getCoordinates(city) {
     'Geocoding lookup'
   );
 
-  // Logged for transparent field verification of the Open-Meteo geocoding payload.
-  console.debug('[SkyCast] Geocoding response:', data);
-
   if (!data || !Array.isArray(data.results) || data.results.length === 0) {
     return { found: false };
   }
@@ -286,6 +430,7 @@ async function getWeather(lat, lon) {
       'wind_speed_10m',
       'surface_pressure',
     ].join(','),
+    hourly: 'temperature_2m',
     daily: [
       'weather_code',
       'temperature_2m_max',
@@ -302,8 +447,6 @@ async function getWeather(lat, lon) {
     'Weather forecast lookup'
   );
 
-  console.debug('[SkyCast] Forecast response:', data);
-
   if (!data || !data.current || !data.daily || !Array.isArray(data.daily.time)) {
     throw new Error('Open-Meteo returned an incomplete forecast payload.');
   }
@@ -312,8 +455,63 @@ async function getWeather(lat, lon) {
 }
 
 /* ==========================================================================
-   4. Data Transformation Layer (Open-Meteo -> Week 2 Dashboard Shape)
+   5. Data Transformation Layer (Open-Meteo -> Dashboard Shape)
    ========================================================================== */
+
+function extractTodayHourlyPoints(apiData) {
+  const hourlyApi = apiData.hourly;
+  if (
+    !hourlyApi ||
+    !Array.isArray(hourlyApi.time) ||
+    !Array.isArray(hourlyApi.temperature_2m)
+  ) {
+    return [];
+  }
+
+  const currentIso =
+    typeof apiData.current.time === 'string' ? apiData.current.time : '';
+  const todayDate = currentIso.includes('T')
+    ? currentIso.split('T')[0]
+    : (apiData.daily.time[0] || '');
+  const currentHour = currentIso.includes('T')
+    ? Number(currentIso.split('T')[1].slice(0, 2))
+    : -1;
+
+  const todayAllHours = [];
+  for (let i = 0; i < hourlyApi.time.length; i++) {
+    const timeStr = hourlyApi.time[i];
+    const tempVal = hourlyApi.temperature_2m[i];
+    if (typeof timeStr !== 'string' || !timeStr.startsWith(todayDate)) continue;
+    if (typeof tempVal !== 'number' || !Number.isFinite(tempVal)) continue;
+
+    const hourNum = Number(timeStr.split('T')[1]?.slice(0, 2));
+    if (!Number.isFinite(hourNum)) continue;
+
+    todayAllHours.push({
+      hour: hourNum,
+      timeLabel: `${String(hourNum).padStart(2, '0')}:00`,
+      tempC: tempVal,
+    });
+  }
+
+  // Sample every 3 hours (00:00 .. 21:00 -> 8 points) for clean readability on all screens.
+  const sampled = todayAllHours.filter((point) => point.hour % 3 === 0);
+  const points = sampled.length > 0 ? sampled : todayAllHours.slice(0, 8);
+
+  let closestHour = null;
+  if (Number.isFinite(currentHour) && currentHour >= 0 && points.length > 0) {
+    closestHour = points.reduce((best, item) =>
+      Math.abs(item.hour - currentHour) < Math.abs(best.hour - currentHour)
+        ? item
+        : best
+    ).hour;
+  }
+
+  return points.map((point) => ({
+    ...point,
+    isCurrentHour: closestHour !== null && point.hour === closestHour,
+  }));
+}
 
 function transformOpenMeteoWeather(location, apiData) {
   const currentApi = apiData.current;
@@ -380,11 +578,12 @@ function transformOpenMeteoWeather(location, apiData) {
       },
     },
     daily,
+    hourly: extractTodayHourlyPoints(apiData),
   };
 }
 
 /* ==========================================================================
-   5. DOM Rendering & Loading/Error States
+   6. DOM Rendering & Loading/Error State Management
    ========================================================================== */
 
 const dom = {
@@ -393,6 +592,8 @@ const dom = {
   currentSection: document.getElementById('current-weather'),
   currentEyebrow: document.getElementById('current-eyebrow'),
   cityHeading: document.getElementById('current-city'),
+  saveCityButton: document.getElementById('save-city-button'),
+  saveCityLabel: document.getElementById('save-city-label'),
   dateLabel: document.getElementById('current-date'),
   currentIcon: document.getElementById('current-icon'),
   currentTemp: document.getElementById('current-temp'),
@@ -406,6 +607,10 @@ const dom = {
   daylight: document.getElementById('daylight'),
   forecastUnitNote: document.getElementById('forecast-unit-note'),
   forecastRow: document.getElementById('forecast-row'),
+  hourlyChart: document.getElementById('hourly-chart'),
+  hourlySummary: document.getElementById('hourly-summary'),
+  savedCitiesList: document.getElementById('saved-cities-list'),
+  savedCitiesCount: document.getElementById('saved-cities-count'),
   unitToggle: document.getElementById('unit-toggle'),
   searchForm: document.getElementById('weather-search-form'),
   searchInput: document.getElementById('city-search'),
@@ -413,6 +618,14 @@ const dom = {
   locationButton: document.getElementById('location-button'),
   searchFeedback: document.getElementById('search-feedback'),
 };
+
+function isCitySaved(city) {
+  if (!isValidCityRecord(city)) return false;
+  const targetKey = normalizeCityKey(city.name, city.country);
+  return appState.savedCities.some(
+    (saved) => normalizeCityKey(saved.name, saved.country) === targetKey
+  );
+}
 
 function setStatusBadge(mode, text) {
   if (!dom.statusBadge || !dom.statusText) return;
@@ -450,6 +663,12 @@ function setLoadingState(isLoading, feedbackMessage = '') {
   if (dom.forecastRow) {
     dom.forecastRow.classList.toggle('is-loading', isLoading);
   }
+  if (dom.hourlyChart) {
+    dom.hourlyChart.classList.toggle('is-loading', isLoading);
+  }
+
+  renderSaveButton();
+  renderSavedCities();
 
   if (isLoading) {
     setStatusBadge('loading', 'Loading · Open-Meteo');
@@ -473,6 +692,110 @@ function renderCityHeading(city, country) {
   } else {
     dom.cityHeading.textContent = safeCity;
   }
+}
+
+function renderSaveButton() {
+  if (!dom.saveCityButton || !dom.saveCityLabel) return;
+
+  const active = appState.activeLocation;
+  const canSaveLocation =
+    !appState.isLoading &&
+    appState.weather !== null &&
+    isValidCityRecord(active) &&
+    !active.isRawCoordinates;
+
+  dom.saveCityButton.disabled = !canSaveLocation;
+
+  if (!canSaveLocation && (!active || active.isRawCoordinates)) {
+    dom.saveCityButton.classList.remove('is-saved');
+    dom.saveCityButton.setAttribute('aria-pressed', 'false');
+    dom.saveCityLabel.textContent = 'Save city';
+    dom.saveCityButton.setAttribute('aria-label', 'Save current city to favourites');
+    return;
+  }
+
+  const alreadySaved = isCitySaved(active);
+  dom.saveCityButton.classList.toggle('is-saved', alreadySaved);
+  dom.saveCityButton.setAttribute('aria-pressed', alreadySaved ? 'true' : 'false');
+  dom.saveCityLabel.textContent = alreadySaved ? 'Saved' : 'Save city';
+  const cityLabel = active.country
+    ? `${active.name}, ${active.country}`
+    : active.name;
+  dom.saveCityButton.setAttribute(
+    'aria-label',
+    alreadySaved
+      ? `${cityLabel} is saved in your favourites`
+      : `Save ${cityLabel} to favourites`
+  );
+}
+
+function renderSavedCities() {
+  if (!dom.savedCitiesList) return;
+  dom.savedCitiesList.textContent = '';
+
+  const count = appState.savedCities.length;
+  if (dom.savedCitiesCount) {
+    dom.savedCitiesCount.textContent = `${count} saved`;
+  }
+
+  if (count === 0) {
+    const emptyMsg = document.createElement('p');
+    emptyMsg.className = 'saved-cities-empty';
+    emptyMsg.textContent =
+      'No saved cities yet. Search for a city and click Save city for quick one-click access.';
+    dom.savedCitiesList.appendChild(emptyMsg);
+    return;
+  }
+
+  const activeKey = appState.activeLocation
+    ? normalizeCityKey(appState.activeLocation.name, appState.activeLocation.country)
+    : '';
+
+  const fragment = document.createDocumentFragment();
+
+  appState.savedCities.forEach((city) => {
+    const cityKey = normalizeCityKey(city.name, city.country);
+    const isActive = Boolean(activeKey) && cityKey === activeKey;
+    const cityLabel = city.country ? `${city.name}, ${city.country}` : city.name;
+
+    const chip = document.createElement('div');
+    chip.className = `saved-city-chip${isActive ? ' is-active' : ''}`;
+    chip.setAttribute('role', 'listitem');
+
+    const loadButton = document.createElement('button');
+    loadButton.type = 'button';
+    loadButton.className = 'saved-city-load';
+    loadButton.disabled = appState.isLoading;
+    loadButton.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    loadButton.setAttribute('aria-label', `Load live weather for ${cityLabel}`);
+    loadButton.dataset.cityKey = cityKey;
+
+    const nameSpan = document.createElement('span');
+    nameSpan.className = 'saved-city-name';
+    nameSpan.textContent = city.name;
+    loadButton.appendChild(nameSpan);
+
+    if (city.country) {
+      const countrySpan = document.createElement('span');
+      countrySpan.className = 'saved-city-country';
+      countrySpan.textContent = city.country;
+      loadButton.appendChild(countrySpan);
+    }
+
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'saved-city-remove';
+    removeButton.disabled = appState.isLoading;
+    removeButton.setAttribute('aria-label', `Remove ${cityLabel} from saved cities`);
+    removeButton.title = `Remove ${cityLabel}`;
+    removeButton.textContent = '×';
+    removeButton.dataset.removeKey = cityKey;
+
+    chip.append(loadButton, removeButton);
+    fragment.appendChild(chip);
+  });
+
+  dom.savedCitiesList.appendChild(fragment);
 }
 
 function renderCurrent(data) {
@@ -535,6 +858,7 @@ function renderCurrent(data) {
   }
 
   document.body.dataset.condition = iconInfo.theme;
+  renderSaveButton();
 }
 
 function createForecastCard(day, unit) {
@@ -611,8 +935,77 @@ function renderForecast(days) {
   dom.forecastRow.appendChild(fragment);
 }
 
+function renderHourlyChart(hourlyPoints) {
+  if (!dom.hourlyChart) return;
+  dom.hourlyChart.textContent = '';
+
+  const unit = appState.unit;
+
+  if (!Array.isArray(hourlyPoints) || hourlyPoints.length === 0) {
+    if (dom.hourlySummary) {
+      dom.hourlySummary.textContent = `3-hour intervals (°${unit})`;
+    }
+    const emptyState = document.createElement('p');
+    emptyState.className = 'forecast-empty';
+    emptyState.textContent = 'Hourly temperature readings are currently unavailable.';
+    dom.hourlyChart.appendChild(emptyState);
+    return;
+  }
+
+  const tempsC = hourlyPoints.map((pt) => pt.tempC);
+  const minC = Math.min(...tempsC);
+  const maxC = Math.max(...tempsC);
+  const spanC = Math.max(maxC - minC, 1);
+
+  if (dom.hourlySummary) {
+    const minStr = formatTemperature(minC, unit, false);
+    const maxStr = formatTemperature(maxC, unit, true);
+    dom.hourlySummary.textContent = `Today's range: ${minStr} – ${maxStr}`;
+  }
+
+  const unitLabel = unit === 'F' ? 'Fahrenheit' : 'Celsius';
+  const fragment = document.createDocumentFragment();
+
+  hourlyPoints.forEach((pt) => {
+    const item = document.createElement('div');
+    item.className = `hourly-bar-item${pt.isCurrentHour ? ' is-current-hour' : ''}`;
+    item.setAttribute('role', 'listitem');
+
+    const convertedVal = convertTemperature(pt.tempC, unit);
+    item.setAttribute(
+      'aria-label',
+      `${pt.timeLabel}: ${convertedVal !== null ? `${convertedVal} degrees ${unitLabel}` : 'unavailable'}`
+    );
+
+    const tempLabel = document.createElement('span');
+    tempLabel.className = 'hourly-bar-temp';
+    tempLabel.textContent = formatTemperature(pt.tempC, unit, false);
+
+    const track = document.createElement('div');
+    track.className = 'hourly-bar-track';
+    track.setAttribute('aria-hidden', 'true');
+
+    const fill = document.createElement('div');
+    fill.className = 'hourly-bar-fill';
+    const ratio = (pt.tempC - minC) / spanC;
+    const heightPct = Math.round(28 + ratio * 72);
+    fill.style.setProperty('--bar-height', `${heightPct}%`);
+    track.appendChild(fill);
+
+    const timeLabel = document.createElement('span');
+    timeLabel.className = 'hourly-bar-time';
+    timeLabel.textContent = pt.timeLabel;
+
+    item.append(tempLabel, track, timeLabel);
+    fragment.appendChild(item);
+  });
+
+  dom.hourlyChart.appendChild(fragment);
+}
+
 function renderUnavailableState(headingTitle, detailMessage) {
   appState.weather = null;
+  appState.activeLocation = null;
 
   if (dom.currentEyebrow) {
     dom.currentEyebrow.textContent = 'Weather Status';
@@ -645,7 +1038,17 @@ function renderUnavailableState(headingTitle, detailMessage) {
     dom.forecastRow.appendChild(emptyState);
   }
 
+  if (dom.hourlyChart) {
+    dom.hourlyChart.textContent = '';
+    const emptyHourly = document.createElement('p');
+    emptyHourly.className = 'forecast-empty';
+    emptyHourly.textContent = detailMessage;
+    dom.hourlyChart.appendChild(emptyHourly);
+  }
+
   delete document.body.dataset.condition;
+  renderSaveButton();
+  renderSavedCities();
 }
 
 function renderUnitToggle(unit) {
@@ -660,13 +1063,18 @@ function renderUnitToggle(unit) {
 
 function renderDashboard() {
   renderUnitToggle(appState.unit);
-  if (!appState.weather) return;
+  renderSavedCities();
+  if (!appState.weather) {
+    renderSaveButton();
+    return;
+  }
   renderCurrent(appState.weather.current);
   renderForecast(appState.weather.daily);
+  renderHourlyChart(appState.weather.hourly);
 }
 
 /* ==========================================================================
-   6. Weather Workflows, Event Handlers & Initialization
+   7. Weather Workflows, Saved City Actions & Event Handlers
    ========================================================================== */
 
 function getFriendlyErrorMessage(error) {
@@ -677,6 +1085,42 @@ function getFriendlyErrorMessage(error) {
     return 'Unable to retrieve weather data. Please check your internet connection and try again.';
   }
   return 'Weather service is temporarily unavailable. Please try again shortly.';
+}
+
+async function loadWeatherForLocation(location, options = { showSuccessFeedback: true, persistLastCity: true }) {
+  if (appState.isLoading || !isValidCityRecord(location)) return;
+
+  const cityLabel = location.country
+    ? `${location.name}, ${location.country}`
+    : location.name;
+  setLoadingState(true, `Loading live weather for ${cityLabel}...`);
+
+  try {
+    const rawForecast = await getWeather(location.latitude, location.longitude);
+    appState.activeLocation = location;
+    appState.weather = transformOpenMeteoWeather(location, rawForecast);
+
+    if (options.persistLastCity && !location.isRawCoordinates) {
+      saveLastCityToStorage(location);
+    }
+
+    renderDashboard();
+    setStatusBadge('live', 'Live Data · Open-Meteo');
+
+    if (options.showSuccessFeedback) {
+      setSearchFeedback(`Showing live weather for ${cityLabel}.`, 'info');
+    } else {
+      setSearchFeedback('');
+    }
+  } catch (error) {
+    console.error('[SkyCast] Failed to load location weather:', error);
+    const friendlyMessage = getFriendlyErrorMessage(error);
+    setStatusBadge('error', 'Connection error');
+    setSearchFeedback(friendlyMessage, 'error');
+    renderUnavailableState('Weather unavailable', friendlyMessage);
+  } finally {
+    setLoadingState(false);
+  }
 }
 
 async function loadWeatherByCity(city, options = { showSuccessFeedback: true }) {
@@ -697,7 +1141,16 @@ async function loadWeatherByCity(city, options = { showSuccessFeedback: true }) 
     }
 
     const rawForecast = await getWeather(location.latitude, location.longitude);
-    appState.weather = transformOpenMeteoWeather(location, rawForecast);
+    appState.activeLocation = {
+      name: location.name,
+      country: location.country || '',
+      latitude: location.latitude,
+      longitude: location.longitude,
+      isRawCoordinates: false,
+    };
+    appState.weather = transformOpenMeteoWeather(appState.activeLocation, rawForecast);
+    saveLastCityToStorage(appState.activeLocation);
+
     renderDashboard();
     setStatusBadge('live', 'Live Data · Open-Meteo');
 
@@ -720,39 +1173,76 @@ async function loadWeatherByCity(city, options = { showSuccessFeedback: true }) 
   }
 }
 
-async function loadWeatherByCoordinates(lat, lon) {
+function handleSaveCurrentCity() {
+  const active = appState.activeLocation;
+  if (
+    appState.isLoading ||
+    appState.weather === null ||
+    !isValidCityRecord(active) ||
+    active.isRawCoordinates
+  ) {
+    return;
+  }
+
+  const cityLabel = active.country ? `${active.name}, ${active.country}` : active.name;
+
+  if (isCitySaved(active)) {
+    setSearchFeedback(`${cityLabel} is already in your Saved Cities.`, 'info');
+    return;
+  }
+
+  const newEntry = sanitizeCityRecord(active);
+  appState.savedCities = [...appState.savedCities, newEntry];
+  saveCitiesToStorage(appState.savedCities);
+
+  renderSavedCities();
+  renderSaveButton();
+  setSearchFeedback(`Saved ${cityLabel} to your Saved Cities.`, 'info');
+}
+
+function handleSavedCitiesClick(event) {
   if (appState.isLoading) return;
 
-  setLoadingState(true, 'Loading live weather for your current location...');
+  const removeBtn = event.target.closest('.saved-city-remove');
+  if (removeBtn) {
+    const targetKey = removeBtn.dataset.removeKey;
+    const removedCity = appState.savedCities.find(
+      (city) => normalizeCityKey(city.name, city.country) === targetKey
+    );
+    if (!removedCity) return;
 
-  try {
-    const rawForecast = await getWeather(lat, lon);
-    const latLabel = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'}`;
-    const lonLabel = `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
-    const location = {
-      name: 'Your Location',
-      country: `${latLabel}, ${lonLabel}`,
-      latitude: lat,
-      longitude: lon,
-    };
+    appState.savedCities = appState.savedCities.filter(
+      (city) => normalizeCityKey(city.name, city.country) !== targetKey
+    );
+    saveCitiesToStorage(appState.savedCities);
+    renderSavedCities();
+    renderSaveButton();
 
-    appState.weather = transformOpenMeteoWeather(location, rawForecast);
-    renderDashboard();
-    setStatusBadge('live', 'Live Data · Open-Meteo');
-    setSearchFeedback('Showing live weather for your current coordinates.', 'info');
-  } catch (error) {
-    console.error('[SkyCast] Failed to load coordinate weather:', error);
-    const friendlyMessage = getFriendlyErrorMessage(error);
-    setStatusBadge('error', 'Connection error');
-    setSearchFeedback(friendlyMessage, 'error');
-    renderUnavailableState('Weather unavailable', friendlyMessage);
-  } finally {
-    setLoadingState(false);
+    const removedLabel = removedCity.country
+      ? `${removedCity.name}, ${removedCity.country}`
+      : removedCity.name;
+    setSearchFeedback(`Removed ${removedLabel} from Saved Cities.`, 'info');
+    return;
+  }
+
+  const loadBtn = event.target.closest('.saved-city-load');
+  if (loadBtn) {
+    const targetKey = loadBtn.dataset.cityKey;
+    const selectedCity = appState.savedCities.find(
+      (city) => normalizeCityKey(city.name, city.country) === targetKey
+    );
+    if (!selectedCity) return;
+
+    loadWeatherForLocation(
+      { ...selectedCity, isRawCoordinates: false },
+      { showSuccessFeedback: true, persistLastCity: true }
+    );
   }
 }
 
 function handleUnitToggle() {
   appState.unit = appState.unit === 'C' ? 'F' : 'C';
+  saveUnitPreference(appState.unit);
   renderDashboard();
 }
 
@@ -783,17 +1273,32 @@ function handleLocationClick() {
   navigator.geolocation.getCurrentPosition(
     (position) => {
       appState.isLoading = false;
-      loadWeatherByCoordinates(
-        position.coords.latitude,
-        position.coords.longitude
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const latLabel = `${Math.abs(lat).toFixed(2)}° ${lat >= 0 ? 'N' : 'S'}`;
+      const lonLabel = `${Math.abs(lon).toFixed(2)}° ${lon >= 0 ? 'E' : 'W'}`;
+
+      loadWeatherForLocation(
+        {
+          name: 'Your Location',
+          country: `${latLabel}, ${lonLabel}`,
+          latitude: lat,
+          longitude: lon,
+          isRawCoordinates: true,
+        },
+        { showSuccessFeedback: true, persistLastCity: false }
       );
     },
     (geoError) => {
       console.error('[SkyCast] Geolocation error:', geoError);
       setLoadingState(false);
-      setStatusBadge(appState.weather ? 'live' : 'error', appState.weather ? 'Live Data · Open-Meteo' : 'Location unavailable');
+      setStatusBadge(
+        appState.weather ? 'live' : 'error',
+        appState.weather ? 'Live Data · Open-Meteo' : 'Location unavailable'
+      );
 
-      let msg = 'Unable to retrieve your current location. You can search by city instead.';
+      let msg =
+        'Unable to retrieve your current location. You can search for a city instead.';
       if (geoError && geoError.code === geoError.PERMISSION_DENIED) {
         msg = 'Location permission was denied. Please search for a city instead.';
       }
@@ -804,7 +1309,12 @@ function handleLocationClick() {
 }
 
 function initDashboard() {
+  appState.unit = loadUnitPreference();
+  appState.savedCities = loadCitiesFromStorage();
+
   renderUnitToggle(appState.unit);
+  renderSavedCities();
+  renderSaveButton();
 
   if (dom.unitToggle) {
     dom.unitToggle.addEventListener('click', handleUnitToggle);
@@ -818,7 +1328,23 @@ function initDashboard() {
     dom.locationButton.addEventListener('click', handleLocationClick);
   }
 
-  loadWeatherByCity(DEFAULT_CITY, { showSuccessFeedback: false });
+  if (dom.saveCityButton) {
+    dom.saveCityButton.addEventListener('click', handleSaveCurrentCity);
+  }
+
+  if (dom.savedCitiesList) {
+    dom.savedCitiesList.addEventListener('click', handleSavedCitiesClick);
+  }
+
+  const lastCity = loadLastCityFromStorage();
+  if (lastCity) {
+    loadWeatherForLocation(
+      { ...lastCity, isRawCoordinates: false },
+      { showSuccessFeedback: false, persistLastCity: false }
+    );
+  } else {
+    loadWeatherByCity(DEFAULT_CITY, { showSuccessFeedback: false });
+  }
 }
 
 initDashboard();
